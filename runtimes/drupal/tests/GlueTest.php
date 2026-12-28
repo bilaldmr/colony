@@ -22,7 +22,9 @@ final class GlueTest extends TestCase {
    * @return array{int, string, string}
    */
   private static function php(array $args, array $env): array {
-    $p = proc_open([PHP_BINARY, ...$args], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, NULL, $env + ['PATH' => (string) getenv('PATH')]);
+    // Errors on stdout whatever the php.ini (production sends them to stderr).
+    $cmd = [PHP_BINARY, '-d', 'display_errors=1', '-d', 'log_errors=0', ...$args];
+    $p = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, NULL, $env + ['PATH' => (string) getenv('PATH')]);
     self::assertIsResource($p);
     $out = (string) stream_get_contents($pipes[1]);
     $err = (string) stream_get_contents($pipes[2]);
