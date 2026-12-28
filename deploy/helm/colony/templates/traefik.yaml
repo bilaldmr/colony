@@ -1,0 +1,101 @@
+# The edge: Traefik reads colony.yml from the volume, as on Swarm. One
+# replica: its ACME store is a file.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traefik
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: traefik
+  template:
+    metadata:
+      labels:
+        app: traefik
+    spec:
+      automountServiceAccountToken: false
+      initContainers:
+        - name: dirs # before the first cluster-init
+          image: {{ .Values.traefik.image | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+          command:
+            - mkdir
+            - -p
+            - /srv/colony/traefik/dynamic
+          volumeMounts:
+            - name: data
+              mountPath: /srv/colony
+      containers:
+        - name: traefik
+          image: {{ .Values.traefik.image | quote }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            seccompProfile:
+              type: RuntimeDefault
+          args:
+            - --providers.file.directory=/traefik/dynamic
+            - --providers.file.watch=true
+            - --entrypoints.web.address=:80
+            - --entrypoints.web.http.redirections.entrypoint.to=websecure
+            - --entrypoints.web.http.redirections.entrypoint.scheme=https
+            - --entrypoints.websecure.address=:443
+            {{- with .Values.trustedProxies }}
+            - --entrypoints.web.forwardedheaders.trustedips={{ join "," . }}
+            - --entrypoints.websecure.forwardedheaders.trustedips={{ join "," . }}
+            {{- end }}
+            - --certificatesresolvers.le.acme.email={{ .Values.acmeEmail }}
+            - --certificatesresolvers.le.acme.storage=/traefik/acme.json
+            {{- if .Values.dnsProvider }}
+            - --certificatesresolvers.le.acme.dnschallenge.provider={{ .Values.dnsProvider }}
+            {{- else }}
+            - --certificatesresolvers.le.acme.httpchallenge.entrypoint=web
+            {{- end }}
+          {{- if .Values.dnsTokenSecret }}
+          env:
+            - name: CF_DNS_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.dnsTokenSecret }}
+                  key: token
+          {{- end }}
+          ports:
+            - name: web
+              containerPort: 80
+            - name: websecure
+              containerPort: 443
+          volumeMounts:
+            - name: data
+              mountPath: /traefik
+              subPath: traefik
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ include "colony.claim" . }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: traefik
+  {{- with .Values.traefik.service.annotations }}
+  annotations: {{ toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.traefik.service.type }}
+  {{- if eq .Values.traefik.service.type "LoadBalancer" }}
+  externalTrafficPolicy: Local # the visitor's address reaches Traefik
+  {{- end }}
+  selector:
+    app: traefik
+  ports:
+    - name: web
+      port: 80
+      targetPort: web
+    - name: websecure
+      port: 443
+      targetPort: websecure

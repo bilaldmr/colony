@@ -1,0 +1,22 @@
+# Its own root: the runtime can move to a repository of its own.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.cs]
+indent_style = space
+indent_size = 4
+# ASP.NET Core has no synchronization context: ConfigureAwait is noise.
+dotnet_diagnostic.CA2007.severity = none
+# Messages are for operators, in English; nothing is localized.
+dotnet_diagnostic.CA1303.severity = none
+
+[tests/**.cs]
+# The tests build their schema and seed SQL from the Go migrations.
+dotnet_diagnostic.CA2100.severity = none

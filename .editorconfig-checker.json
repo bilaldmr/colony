@@ -1,0 +1,14 @@
+{
+  "Exclude": [
+    "^\\.superpowers/",
+    "^\\.idea/",
+    "/vendor/",
+    "(^|/)bin/",
+    "/obj/",
+    "TestResults/",
+    "coverage\\.(out|xml)$",
+    "composer\\.lock$",
+    "packages\\.lock\\.json$",
+    "go\\.sum$"
+  ]
+}

@@ -1,0 +1,4 @@
+# make sql. Column names such as name, port and status are SQL keywords;
+# the drop-ins and the .NET library read them, so they stay (RF04 off).
+[sqlfluff]
+exclude_rules = RF04

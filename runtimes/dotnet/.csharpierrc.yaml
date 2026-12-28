@@ -1,0 +1,2 @@
+# make dotnet runs csharpier check. 120 columns, as phpcs's array limit.
+printWidth: 120

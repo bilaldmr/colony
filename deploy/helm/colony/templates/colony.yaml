@@ -1,0 +1,33 @@
+# The colony CLI: kubectl -n {{ .Release.Namespace }} exec deploy/colony -- colony site list
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: colony
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: colony
+  template:
+    metadata:
+      labels:
+        app: colony
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/config.yaml") . | sha256sum }}
+    spec:
+      {{- include "colony.pod" (dict "root" $ "command" (list "sleep" "infinity")) | nindent 6 }}
+---
+# Sets up the volume and the registry; re-runs on every upgrade (it is idempotent).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: colony-init
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded # a failed one stays for its logs
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      {{- include "colony.pod" (dict "root" $ "command" (list "colony" "cluster-init")) | nindent 6 }}

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Colony</PackageId>
+    <Description>Colony runtime for ASP.NET Core: the site of each request from the Colony registry, its database and paths, and the colony-app CLI verbs.</Description>
+    <PackageLicenseExpression>GPL-2.0-or-later</PackageLicenseExpression>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="MySqlConnector" Version="[3.1.0]" />
+    <PackageReference Include="Npgsql" Version="[11.0.0]" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Colony.Tests" />
+  </ItemGroup>
+</Project>

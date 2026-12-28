@@ -1,0 +1,19 @@
+# Values for make helm (lint and render); not a real install.
+baseDomain: colony.example.com
+acmeEmail: ops@example.com
+backupRecipients:
+  - age1pq1example
+trustedProxies:
+  - 130.176.0.0/18
+db:
+  engine: postgres
+  host: db.example.com
+  user: colony_admin
+  auth: aws-iam
+  caBundle: "-----BEGIN CERTIFICATE-----"
+backupS3:
+  bucket: colony-backups
+  region: eu-central-1
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::123456789012:role/colony"

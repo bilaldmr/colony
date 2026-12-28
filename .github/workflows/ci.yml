@@ -1,0 +1,144 @@
+name: CI
+run-name: "CI · ${{ github.event_name }} · ${{ github.ref_name }} · ${{ github.actor }}"
+
+on:
+  push:
+    branches:
+      - main   # other branches through pull_request; tags through release.yml
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyse:
+    name: Static analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go (from go.mod)
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Go vet
+        run: make vet
+
+      - name: golangci-lint (staticcheck, gosec, errcheck, revive, gocritic...)
+        uses: golangci/golangci-lint-action@v10.0.0
+        with:
+          version: v2.16.0
+
+      - name: govulncheck
+        run: make vuln
+
+      - name: Dependency rule (modules import only kernel + stdlib)
+        run: make deps
+
+      - name: Markdown lint (markdownlint-cli2)
+        run: make markdown
+
+      - name: Editorconfig (indentation, final newline, trailing spaces of every file)
+        run: make editorconfig
+
+      - name: SQL lint (sqlfluff, migrations)
+        run: make sql
+
+      - name: Dockerfile lint (hadolint)
+        run: make dockerfile
+
+      - name: Shell scripts run in containers (shellcheck)
+        run: make shellcheck
+
+      - name: Workflow lint (actionlint, shellcheck on run scripts)
+        run: make workflows
+
+      - name: Helm chart lint (strict) and render
+        run: make helm
+
+      - name: Build the colony image (Kubernetes)
+        run: make image
+
+      - name: Set up PHP (drop-in tools)
+        uses: shivammathur/setup-php@2.41.0
+        with:
+          php-version: "8.5"
+          extensions: pdo_mysql, pdo_pgsql
+          coverage: none
+          tools: composer:2.11.4
+
+      - name: PHP lint, coding standard (phpcs) and PHPStan (level max, strict rules)
+        run: make php
+
+      - name: Set up .NET (from runtimes/dotnet/global.json)
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: runtimes/dotnet/global.json
+
+      - name: .NET analyzers (latest-all, warnings as errors), dotnet format and CSharpier
+        run: make dotnet
+
+  test:
+    name: Tests and coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go (from go.mod)
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Start MariaDB, PostgreSQL, S3 and Azure Blob test servers (internal/kernel/images.yaml)
+        run: make testdb-up
+
+      - name: Go build
+        run: make build
+
+      - name: Tests (race detector) with the 100% coverage gate
+        run: make cover
+
+      - name: Set up PHP with pcov and APCu (drop-in tests)
+        uses: shivammathur/setup-php@2.41.0
+        with:
+          php-version: "8.5"
+          extensions: pdo_mysql, pdo_pgsql, apcu
+          ini-values: apc.enable_cli=1
+          coverage: pcov
+          tools: composer:2.11.4
+
+      - name: PHPUnit with the 100% coverage gate (drop-ins)
+        run: make php-cover
+
+      - name: Set up .NET (from runtimes/dotnet/global.json)
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          global-json-file: runtimes/dotnet/global.json
+
+      - name: .NET tests with the 100% line and branch coverage gate
+        run: make dotnet-cover
+
+      - name: Upload coverage reports
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: coverage
+          path: |
+            coverage.out
+            runtimes/*/coverage.xml
+            runtimes/dotnet/TestResults/coverage.xml

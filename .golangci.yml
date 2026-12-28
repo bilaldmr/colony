@@ -1,0 +1,66 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard            # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - copyloopvar
+    - errorlint                # errors.Is/As instead of == and type switches
+    - gocritic
+    - gosec                    # security: file modes, exec, path traversal
+    - intrange                 # for i := range n
+    - misspell
+    - nilerr
+    - noctx
+    - revive
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - usetesting               # t.Context, t.TempDir, t.Setenv in tests
+    - wastedassign
+  settings:
+    usetesting:
+      context-background: true
+      context-todo: true
+    errcheck:
+      exclude-functions:
+        - io.WriteString       # writes to the terminal or a buffer
+        - (io.Writer).Write
+        - (*text/tabwriter.Writer).Flush
+    revive:
+      rules:
+        - name: exported
+          disabled: true       # doc comments where they help, not on every exported name
+        - name: package-comments
+          disabled: true
+    gosec:
+      excludes:
+        - G104                 # unhandled errors: errcheck reports these
+        - G204                 # exec with variables: docker/groupadd/systemctl with checked names
+        - G301                 # directory modes are chosen per directory (init_steps.go, docs/architecture.md)
+        - G302                 # file modes likewise
+        - G306                 # file modes likewise
+        - G304                 # reading paths the operator passes is the job of a CLI
+        - G101                 # Swarm secret *names*, not values
+        - G202                 # SQL identifiers cannot be bound; they are checked (checkIdent) before concatenation
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters:
+          - gosec
+          - errcheck
+          - unparam
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+formatters:
+  enable:
+    - gofumpt                  # gofmt, stricter: one field per line once a literal wraps
+    - goimports

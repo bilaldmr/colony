@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Colony/Colony.csproj" />
+  <Project Path="tests/Colony.Tests/Colony.Tests.csproj" />
+</Solution>

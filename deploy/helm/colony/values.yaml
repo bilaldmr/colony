@@ -1,0 +1,61 @@
+# The colony CLI image (Dockerfile at the repository root).
+image:
+  repository: ghcr.io/bilaldmr/colony
+  tag: ""          # default: the chart's appVersion
+  pullPolicy: IfNotPresent
+
+# Every site gets <site>.<baseDomain>; point *.<baseDomain> at the Traefik service.
+baseDomain: ""     # required
+acmeEmail: ""      # required: Let's Encrypt account
+# DNS-01 instead of HTTP-01 (v1: cloudflare); the token is key "token" of this Secret.
+dnsProvider: ""
+dnsTokenSecret: ""
+
+# Post-quantum age public keys (age1pq1..., from age-keygen -pq) backups are sealed to. Required.
+backupRecipients: []
+
+# CIDRs of a CDN or proxy in front of Traefik whose X-Forwarded-For is believed.
+trustedProxies: []
+
+# The managed database (RDS, Cloud SQL, Azure Database). Required: on
+# Kubernetes there is no stack database.
+db:
+  engine: mariadb  # or postgres; fixed after the first install
+  host: ""
+  port: 0          # default: the engine's
+  user: ""         # admin: creates databases and users
+  auth: ""         # "" = password; aws-iam = RDS IAM tokens (PostgreSQL, needs caBundle)
+  image: ""        # client tools for dumps (default: the engine's image)
+  caBundle: ""     # PEM that verifies the server's certificate (the RDS bundle, for one)
+  # The admin password, as Secret colony-db-root (key "value"). Leave empty
+  # and create that Secret yourself (External Secrets, Sealed Secrets) to
+  # keep it out of values.
+  password: ""
+
+# Backup archives off the volume: backup_s3 or backup_azure of config.yaml, verbatim.
+backupS3: {}
+backupAzure: {}
+# A Secret with key s3_credentials (AWS credentials format) or azure_key;
+# empty: workload identity (IRSA, GKE, Azure) or none.
+backupCredentialsSecret: ""
+
+# The ReadWriteMany volume of the data directory: site files, private and
+# temporary files, backups, Traefik's routes and certificates.
+persistence:
+  existingClaim: ""
+  storageClass: ""  # EFS, Filestore, Azure Files...
+  size: 100Gi
+
+serviceAccount:
+  annotations: {}   # e.g. eks.amazonaws.com/role-arn for RDS IAM, S3
+
+traefik:
+  image: traefik:v3.8.3
+  service:
+    type: LoadBalancer
+    annotations: {}
+
+# Only Traefik may connect to the codebase pods, the colony pod and the jobs.
+# Needs a CNI that enforces NetworkPolicy (most do; flannel alone does not).
+networkPolicy:
+  enabled: true

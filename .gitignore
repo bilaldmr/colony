@@ -1,0 +1,38 @@
+# Build output (make build, make linux) and Go test binaries
+bin/
+/colony
+*.test
+
+# Coverage and test output
+*.out
+runtimes/*/coverage.xml
+runtimes/*/.phpunit.cache/
+TestResults/
+/.shellcheck/
+/.deps.txt
+
+# Dependencies
+vendor/
+go.work
+go.work.sum
+
+# .NET build output (runtimes/dotnet)
+obj/
+*.dll
+*.exe
+
+# Secrets and local settings
+.env
+*.env
+!.env.example
+
+# Editors, the OS, local agents
+.DS_Store
+.idea/
+.vscode/
+.superpowers/
+CLAUDE.md
+.claude/settings.local.json
+.claude/plans/
+.claude/worktrees/
+.claude/specs/

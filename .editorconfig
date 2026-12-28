@@ -1,0 +1,23 @@
+# make editorconfig (editorconfig-checker) holds every file to this.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.go]
+indent_style = tab
+
+[{Makefile,go.mod,go.sum}]
+indent_style = tab
+
+[{*.sql,composer.json,*.neon}]
+indent_size = 4
+
+# Markdown and the licence text align by content (list items, diagrams).
+[{*.md,LICENSE}]
+indent_size = unset

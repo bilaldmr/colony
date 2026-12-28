@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- composer lint: Drupal's coding standard. Its docblock rules (@param and
+    @return text on every function and test) are left out: the code says it. -->
+<ruleset name="colony-drupal">
+  <file>colony.settings.php</file>
+  <file>tests</file>
+  <arg name="extensions" value="php"/>
+  <arg name="colors"/>
+  <arg value="sp"/>
+  <rule ref="Drupal">
+    <exclude name="Drupal.Commenting.FunctionComment"/>
+    <exclude name="Drupal.Commenting.DocComment"/>
+    <exclude name="Drupal.Commenting.VariableComment"/>
+    <exclude name="Drupal.Commenting.ClassComment"/>
+    <exclude name="Drupal.Commenting.FileComment"/>
+  </rule>
+</ruleset>

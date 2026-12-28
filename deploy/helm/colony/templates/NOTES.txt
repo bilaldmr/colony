@@ -1,0 +1,7 @@
+Colony is installed in namespace {{ .Release.Namespace }}.
+
+1. Point *.{{ .Values.baseDomain }} at the Traefik service:
+    kubectl -n {{ .Release.Namespace }} get service traefik
+
+2. Run the CLI in the colony pod:
+    kubectl -n {{ .Release.Namespace }} exec deploy/colony -- colony site list

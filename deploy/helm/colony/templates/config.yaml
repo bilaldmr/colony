@@ -1,0 +1,74 @@
+{{- if not .Values.baseDomain }}{{ fail "set baseDomain" }}{{ end }}
+{{- if not .Values.acmeEmail }}{{ fail "set acmeEmail" }}{{ end }}
+{{- if not .Values.db.host }}{{ fail "set db.host: colony on Kubernetes uses a managed database" }}{{ end }}
+{{- if not .Values.backupRecipients }}{{ fail "set backupRecipients" }}{{ end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: colony-config
+data:
+  config.yaml: |
+    base_domain: {{ .Values.baseDomain | quote }}
+    acme_email: {{ .Values.acmeEmail | quote }}
+    dns_provider: {{ .Values.dnsProvider | quote }}
+    data_dir: /srv/colony
+    db: {{ .Values.db.engine | quote }}
+    backup_recipients: {{ toJson .Values.backupRecipients }}
+    {{- with .Values.trustedProxies }}
+    trusted_proxies: {{ toJson . }}
+    {{- end }}
+    db_external:
+      host: {{ .Values.db.host | quote }}
+      {{- with .Values.db.port }}
+      port: {{ . }}
+      {{- end }}
+      user: {{ .Values.db.user | quote }}
+      {{- if .Values.db.caBundle }}
+      ca_file: /etc/colony/db-ca.pem
+      {{- end }}
+      {{- with .Values.db.auth }}
+      auth: {{ . | quote }}
+      {{- end }}
+      {{- with .Values.db.image }}
+      image: {{ . | quote }}
+      {{- end }}
+    {{- with .Values.backupS3 }}
+    backup_s3: {{ toJson . }}
+    {{- end }}
+    {{- with .Values.backupAzure }}
+    backup_azure: {{ toJson . }}
+    {{- end }}
+    kubernetes:
+      namespace: {{ .Release.Namespace | quote }}
+      claim: {{ include "colony.claim" . | quote }}
+  {{- with .Values.db.caBundle }}
+  db-ca.pem: {{ . | quote }}
+  {{- end }}
+{{- if .Values.db.password }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: colony-db-root
+type: Opaque
+data:
+  value: {{ .Values.db.password | b64enc }}
+{{- end }}
+{{- if not .Values.persistence.existingClaim }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: colony-data
+  annotations:
+    helm.sh/resource-policy: keep # the sites' files outlive the release
+spec:
+  accessModes:
+    - ReadWriteMany
+  {{- with .Values.persistence.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.persistence.size }}
+{{- end }}

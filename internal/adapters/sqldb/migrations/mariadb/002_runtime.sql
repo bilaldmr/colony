@@ -1,0 +1,2 @@
+ALTER TABLE colony.codebases
+ADD COLUMN IF NOT EXISTS runtime VARCHAR(16) NOT NULL DEFAULT 'drupal';

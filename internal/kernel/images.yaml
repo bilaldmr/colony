@@ -1,0 +1,41 @@
+# Every image Colony runs or tests with. Dependabot (docker) bumps the tags
+# here; Go embeds this file and the Makefile reads it. The chart's
+# values.yaml has its own Traefik tag, bumped in the same pull request.
+traefik:
+  image: traefik:v3.8.3
+
+mariadb:
+  image: mariadb:11.8.10
+
+postgres:
+  image: postgres:18.7-alpine
+
+versitygw:
+  image: versity/versitygw:v1.12.0
+
+azurite:
+  image: mcr.microsoft.com/azure-storage/azurite:3.38.0
+
+dotnet-sdk:
+  image: mcr.microsoft.com/dotnet/sdk:11.0.101
+
+markdownlint:
+  image: davidanson/markdownlint-cli2:v0.25.0
+
+hadolint:
+  image: hadolint/hadolint:v2.17.0
+
+actionlint:
+  image: rhysd/actionlint:1.7.12
+
+shellcheck:
+  image: koalaman/shellcheck:v0.12.0
+
+sqlfluff:
+  image: sqlfluff/sqlfluff:4.6.1
+
+helm:
+  image: alpine/helm:4.3.3
+
+editorconfig-checker:
+  image: mstruebing/editorconfig-checker:4.1.0

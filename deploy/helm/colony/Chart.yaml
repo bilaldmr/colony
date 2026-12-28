@@ -1,0 +1,9 @@
+apiVersion: v2
+name: colony
+description: Colony on Kubernetes - Drupal, WordPress and .NET multisite with one registry, Traefik at the edge and a managed database
+type: application
+home: https://github.com/bilaldmr/colony
+sources:
+  - https://github.com/bilaldmr/colony
+version: 0.1.0
+appVersion: "0.1.0"

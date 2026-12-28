@@ -1,0 +1,56 @@
+# Versions are pinned exactly; Dependabot proposes the new ones weekly, one
+# grouped pull request per ecosystem. Every image tag lives in a Dockerfile,
+# internal/kernel/images.yaml or the chart's values.yaml.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      go:
+        patterns:
+          - "*"
+
+  - package-ecosystem: composer
+    directories:
+      - /runtimes/drupal
+      - /runtimes/wordpress
+    schedule:
+      interval: weekly
+    versioning-strategy: increase
+    groups:
+      composer:
+        patterns:
+          - "*"
+
+  - package-ecosystem: nuget
+    directory: /runtimes/dotnet
+    schedule:
+      interval: weekly
+    groups:
+      nuget:
+        patterns:
+          - "*"
+
+  - package-ecosystem: docker
+    directories:
+      - /
+      - /runtimes/drupal/tests
+      - /internal/kernel
+      - /deploy/helm/colony
+    schedule:
+      interval: weekly
+    groups:
+      docker:
+        patterns:
+          - "*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"

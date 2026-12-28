@@ -1,0 +1,23 @@
+{{- if .Values.networkPolicy.enabled }}
+# Only Traefik reaches the pods of this namespace: a codebase cannot call
+# another codebase, the colony pod or a database job. Traefik itself takes
+# traffic from anywhere. Egress stays open: database, storage, registries, ACME.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: colony-from-traefik
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: NotIn
+        values:
+          - traefik
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: traefik
+{{- end }}

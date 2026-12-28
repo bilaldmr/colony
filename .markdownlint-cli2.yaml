@@ -1,0 +1,12 @@
+# make markdown (CI runs it too). Code blocks and tables cannot wrap.
+config:
+  MD013:
+    code_blocks: false
+    tables: false
+
+globs:
+  - "**/*.md"
+
+ignores:
+  - "**/vendor/**"
+  - ".superpowers/**"

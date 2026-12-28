@@ -1,0 +1,21 @@
+# The colony image needs the Go sources, runtimes/ (embedded drop-ins) and stack/.
+.git
+.github
+.idea
+.vscode
+.superpowers
+.claude
+.DS_Store
+.env
+*.env
+bin
+**/obj
+**/bin
+**/TestResults
+runtimes/*/vendor
+runtimes/*/.phpunit.cache
+runtimes/*/coverage.xml
+*.out
+.shellcheck
+docs
+deploy
