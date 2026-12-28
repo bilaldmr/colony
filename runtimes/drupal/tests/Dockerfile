@@ -3,7 +3,7 @@
 # `make php-cover-docker`; CI uses setup-php.
 FROM composer:2.11.4 AS composer
 
-FROM php:8.5.14-cli
+FROM php:8.6.1-cli
 # Debian's own packages, from the release the php image is built on; a
 # pinned Debian version is withdrawn at its next security update.
 # hadolint ignore=DL3008
